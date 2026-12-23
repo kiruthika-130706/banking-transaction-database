@@ -26,6 +26,3 @@ GROUP BY c.customer_id,c.first_name,c.last_name;
 
 CREATE UNIQUE INDEX IF NOT EXISTS idx_mv_customer_balances_customer
 ON mv_customer_balances(customer_id);
-
--- Refresh after balance changes / when reporting freshness is required:
--- REFRESH MATERIALIZED VIEW CONCURRENTLY mv_customer_balances;
