@@ -1,5 +1,3 @@
--- All money movement and its ledger insert occur in one database transaction.
--- Call with a fresh UUID per logical request; retry with the SAME UUID on timeout.
 CREATE OR REPLACE PROCEDURE post_account_transaction(
     IN p_account_id BIGINT,
     IN p_type VARCHAR,
@@ -20,7 +18,6 @@ BEGIN
     RAISE EXCEPTION 'Unsupported transaction type: %', p_type;
   END IF;
 
-  -- Fast idempotency check. Unique constraint remains authoritative under races.
   SELECT transaction_id INTO v_existing
   FROM transactions WHERE idempotency_key = p_idempotency_key;
   IF FOUND THEN
@@ -33,7 +30,6 @@ BEGIN
       RAISE EXCEPTION 'Transfer requires two different accounts';
     END IF;
 
-    -- Lock in stable ID order to reduce deadlock risk for opposite-direction transfers.
     PERFORM 1 FROM accounts
     WHERE account_id IN (p_account_id, p_related_account_id)
     ORDER BY account_id
@@ -79,7 +75,6 @@ BEGIN
   );
 EXCEPTION
   WHEN unique_violation THEN
-    -- A concurrent retry may win the idempotency-key race. The exception
     -- rolls back this procedure's statement effects; caller can inspect the key.
     RAISE NOTICE 'Duplicate idempotency key; no second transaction created';
 END;
