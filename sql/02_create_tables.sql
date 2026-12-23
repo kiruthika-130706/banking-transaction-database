@@ -1,4 +1,3 @@
--- Connect to banking_db before running this file.
 CREATE TABLE IF NOT EXISTS branches (
     branch_id       BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     branch_code     VARCHAR(12) NOT NULL UNIQUE,
